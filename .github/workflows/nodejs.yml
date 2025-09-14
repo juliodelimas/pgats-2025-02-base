@@ -2,9 +2,9 @@ name: Node.js CI
 
 on:
   push:
-    branches: [ main, trabalho-final ]
+    branches: [ main ]
   pull_request:
-    branches: [ main, trabalho-final ]
+    branches: [ main ]
 
 jobs:
   build:
