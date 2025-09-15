@@ -32,7 +32,6 @@ describe('Checkout Controller', () => {
 
             expect(resposta.status).to.equal(401);
             expect(resposta.body).to.have.property('error', 'Credenciais inválidas');
-            
             sinon.restore();
         });
 
