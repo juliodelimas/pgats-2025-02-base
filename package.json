@@ -4,7 +4,7 @@
   "description": "trabalho-final-api",
   "main": "index.js",
   "scripts": {
-    "test": "mocha"
+  "test": "mocha test/*.js"
   },
   "repository": {
     "type": "git",
@@ -13,7 +13,7 @@
   "keywords": [],
   "author": "",
   "license": "ISC",
-  "type": "commonjs",
+  "type": "module",
   "bugs": {
     "url": "https://github.com/juliodelimas/pgats-2025-02-base/issues"
   },
