@@ -4,7 +4,7 @@
   "description": "trabalho-final-api",
   "main": "index.js",
   "scripts": {
-    "test": "mocha --experimental-specifier-resolution=node"
+    "test": "mocha"
   },
   "repository": {
     "type": "git",

@@ -1,9 +1,8 @@
 
-const chai = require('chai');
 const sinon = require('sinon');
 const supertest = require('supertest');
 const app = require('../rest/app');
-const { expect } = chai;
+const { expect } = require('chai');
 
 describe('User API', function() {
   it('deve registrar usuário novo 201', async function() {

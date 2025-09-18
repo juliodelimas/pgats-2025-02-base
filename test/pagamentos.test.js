@@ -1,8 +1,7 @@
-const chai = require('chai');
 const sinon = require('sinon');
 const supertest = require('supertest');
 const app = require('../rest/app');
-const { expect } = chai;
+const { expect } = require('chai');
 
 describe('Pagamento API', function() {
   afterEach(() => sinon.restore());
