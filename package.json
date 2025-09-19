@@ -4,10 +4,11 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "mocha --recursive",
-    "test-pagamentos.test.js": "mocha \"test/**/test.pagamentos.test.js\" --timeout 10000 --reporter mochawesome",
-    "test-rest-controller-mock": "mocha \"test/user.controller.test.js\" --timeout 10000 --reporter mochawesome"
-  },
+  "start": "node rest/server.js",
+  "test": "mocha --recursive",
+  "test-pagamentos.test.js": "mocha \"test/**/test.pagamentos.test.js\" --timeout 10000 --reporter mochawesome",
+  "test-rest-controller-mock": "mocha \"test/user.controller.test.js\" --timeout 10000 --reporter mochawesome"
+},
   "repository": {
     "type": "git",
     "url": "git+https://github.com/juliodelimas/pgats-2025-02-base.git"
@@ -21,9 +22,7 @@
   },
   "homepage": "https://github.com/juliodelimas/pgats-2025-02-base#readme",
   "dependencies": {
-    "apollo-server-express": "^3.13.0",
     "express": "^4.21.2",
-    "graphql": "^16.11.0",
     "jsonwebtoken": "^9.0.2",
     "swagger-ui-express": "^5.0.1"
   },
