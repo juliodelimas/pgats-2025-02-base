@@ -1,15 +1,6 @@
-name: Node.js CI
-
-on:
-  push:
-    branches: [ trabalhofinal ]
-  pull_request:
-    branches: [ trabalhofinal ]
-
 jobs:
   build:
     runs-on: ubuntu-latest
-
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -22,11 +13,11 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Start REST API
-        run: nohup npm start &
-
-      - name: Wait for REST API
-        run: npx wait-on http://localhost:3000
+      - name: Start REST API and wait for it
+        run: |
+          npm start & # Inicia o servidor em segundo plano
+          sleep 5 # Espera alguns segundos para o servidor iniciar
+          npx wait-on http://localhost:3000
 
       - name: Run REST API tests
         run: npm test
