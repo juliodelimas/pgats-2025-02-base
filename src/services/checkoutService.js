@@ -10,7 +10,7 @@ function calculateTotal(items, freight, paymentMethod) {
   }
   total += freight;
   if (paymentMethod === 'credit_card') {
-    total *= 0.95; // 5% de desconto
+    total *= 0.95; 
   }
   return parseFloat(total.toFixed(2));
 }
@@ -19,7 +19,7 @@ function checkout(userId, items, freight, paymentMethod, cardData) {
   if (paymentMethod === 'credit_card' && !cardData) {
     throw new Error('Dados do cartão obrigatórios para pagamento com cartão');
   }
-  // Simula o registro do pedido
+  
   const total = calculateTotal(items, freight, paymentMethod);
   let mensagem;
   if (paymentMethod === 'boleto') {
@@ -29,11 +29,14 @@ function checkout(userId, items, freight, paymentMethod, cardData) {
   } else {
     mensagem = 'Checkout realizado';
   }
-  return {
-    mensagem,
-    total: 100,
-    valorFinal: 100
+    return {
+      freight,
+      items,
+      paymentMethod,
+      userId,
+      total,
+      valorFinal: total
+    };
   };
-}
 
 module.exports = { calculateTotal, checkout };

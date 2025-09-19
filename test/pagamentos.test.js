@@ -1,6 +1,7 @@
 
-const request = require('supertest');
 const { expect } = require('chai');
+const request = require('supertest');
+const chai = require("chai");
 const apiUrl = 'http://localhost:3000'; 
 
 describe('Cadastrando de Usuários', () => {
@@ -121,3 +122,4 @@ it('Deve retornar erro de autenticação ao tentar checkout sem token', async ()
     });
 
 });
+

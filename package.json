@@ -28,7 +28,7 @@
     "swagger-ui-express": "^5.0.1"
   },
   "devDependencies": {
-    "chai": "^6.0.1",
+    "chai": "^4.3.7",
     "mocha": "^11.7.2",
     "sinon": "^21.0.0",
     "supertest": "^7.1.4"
