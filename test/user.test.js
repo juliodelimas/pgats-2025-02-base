@@ -1,78 +1,104 @@
-import { expect } from 'chai';
-import sinon from 'sinon';
-import supertest from 'supertest';
-import app from '../src/app.js';
+const sinon = require('sinon');
+const { expect } = require('chai');
+const request = require('supertest');
+const app = require('../rest/app');
+const userService = require('../src/services/userService');
+const checkoutController = require('../rest/controllers/checkoutController');
+const checkoutService = require('../src/services/checkoutService');
 
-describe('User API', function() {
-  it('deve registrar usuário novo 201', async function() {
-    const response = await supertest(app)
-      .post('/api/users/register')
-      .send({ 
-        name: 'guilherme',
-        email: 'guilherme@email.com',
-        password: '123456'
-      });
+describe('Usando Mocks no UserController', () => {
+    afterEach(() => {
+        sinon.restore();
+    });
 
-    expect(response.status).to.equal(201);
-    expect(response.body.user).to.have.property('name', 'guilherme');
-    expect(response.body.user).to.have.property('email', 'guilherme@email.com');
-  });
+    describe('Validando Registros', () => {
+        it('Usando Mock: Deve autenticar usuário com sucesso', async () => {
+            sinon.stub(userService, 'authenticate').returns({ token: 'validtoken' });
 
-  it('Email já cadastrado 400', async function() { 
-    const response = await supertest(app)
-      .post('/api/users/register')
-      .send({ 
-        name: 'Glaucia',
-        email: 'glaucia@email.com',
-        password: '123456'
-      });     
+            const resposta = await request(app)
+                .post('/api/users/login')
+                .send({
+                    email: 'glaucia@email.com',
+                    password: '123456'
+                });
 
-    expect(response.status).to.equal(400);
-    expect(response.body).to.have.property('error');
-  });
+            expect(resposta.status).to.equal(200);
+            expect(resposta.body).to.have.property('token', 'validtoken');
+        });
 
-  it('deve autenticar usuário existente 200', async function() {
-    const response = await supertest(app)
-      .post('/api/users/login')
-      .send({
-        email: 'glaucia@email.com',
-        password: '123456'
-      });
+        it('Usando Mock: Deve retornar erro se credenciais inválidas', async () => {
+            sinon.stub(userService, 'authenticate').returns(null);
 
-    expect(response.status).to.equal(200);
-    expect(response.body).to.have.property('token');
-  });
+            const resposta = await request(app)
+                .post('/api/users/login')
+                .send({
+                    email: 'glaucia@email.com',
+                    password: '654321'
+                });
 
-  it('Credenciais inválidas 401', async function() {
-    const response = await supertest(app)
-      .post('/api/users/login')
-      .send({
-        email: 'glaucia@email.com',
-        password: '654321'
-      });
-
-    expect(response.status).to.equal(401);
-    expect(response.body).to.have.property('error');
-  });
-
-  it('acessar rota protegida com token', async function() {
-    const loginRes = await supertest(app)
-      .post('/api/users/login')
-      .send({
-        email: 'glaucia@email.com',
-        password: '123456'
-      });
-
-    expect(loginRes.status).to.equal(200);
-    expect(loginRes.body).to.have.property('token');
-    const token = loginRes.body.token;
-
-    const profileRes = await supertest(app)
-      .get('/api/users/profile')
-      .set('Authorization', `Bearer ${token}`);
-
-    expect(profileRes.status).to.equal(200);
-    expect(profileRes.body).to.have.property('email', 'glaucia@email.com');
-  });
+            expect(resposta.status).to.equal(401);
+            expect(resposta.body).to.have.property('error', 'Credenciais inválidas');
+        });
+    });
 });
 
+    describe('Usando Mocks no CheckoutController', () => {
+    let token = 'token';
+
+    afterEach(() => {
+        sinon.restore();
+    });
+
+        it('Deve retornar sucesso no checkout com token válido', async () => {
+            sinon.stub(userService, 'verifyToken').returns({ id: 1 });
+            sinon.stub(checkoutService, 'checkout').returns({ total: 100 });
+
+            const resposta = await request(app)
+                .post('/api/checkout')
+                .set('Authorization', `Bearer ${token}`)
+                .send({
+                    items: [{ productId: 1, quantity: 2 }],
+                    freight: 0,
+                    paymentMethod: 'boleto',
+                    cardData: null
+                });
+
+            expect(resposta.status).to.equal(200);
+            expect(resposta.body).to.include({ valorFinal: 100, total: 100 });
+        });
+
+        it('Deve retornar erro de autenticação se token for inválido', async () => {
+            sinon.stub(userService, 'verifyToken').returns(null);
+
+            const resposta = await request(app)
+                .post('/api/checkout')
+                .set('Authorization', `Bearer tokeninvalido`)
+                .send({
+                    items: [{ productId: 1, quantity: 2 }],
+                    freight: 0,
+                    paymentMethod: 'boleto',
+                    cardData: null
+                });
+
+            expect(resposta.status).to.equal(401);
+            expect(resposta.body).to.have.property('error', 'Token inválido');
+        });
+
+        it('Deve retornar erro se checkoutService lançar exceção', async () => {
+            sinon.stub(userService, 'verifyToken').returns({ id: 1 });
+            sinon.stub(checkoutService, 'checkout').throws(new Error('Produto não encontrado'));
+
+            const resposta = await request(app)
+                .post('/api/checkout')
+                .set('Authorization', `Bearer ${token}`)
+                .send({
+                    items: [{ productId: 1, quantity: 2 }],
+                    freight: 0,
+                    paymentMethod: 'boleto',
+                    cardData: null
+                });
+
+            expect(resposta.status).to.equal(400);
+            expect(resposta.body).to.have.property('error', 'Produto não encontrado');
+        });
+});

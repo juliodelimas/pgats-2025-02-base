@@ -1,9 +1,8 @@
-import express from 'express';
-import { register, login, profile } from '../controllers/userController.js';
-
+const express = require('express');
 const router = express.Router();
-router.post('/register', register);
-router.post('/login', login);
-router.get('/profile', profile);
+const userController = require('../controllers/userController');
 
-export default router;
+router.post('/register', userController.register);
+router.post('/login', userController.login);
+
+module.exports = router;

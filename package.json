@@ -1,10 +1,12 @@
 {
-  "name": "pgats-trabalho-final",
+  "name": "trabalhoconclusao",
   "version": "1.0.0",
-  "description": "trabalho-final-api",
+  "description": "",
   "main": "index.js",
   "scripts": {
-  "test": "mocha test/*.js"
+    "test": "mocha --recursive",
+    "test-pagamentos.test.js": "mocha \"test/**/test.pagamentos.test.js\" --timeout 10000 --reporter mochawesome",
+    "test-rest-controller-mock": "mocha \"test/user.controller.test.js\" --timeout 10000 --reporter mochawesome"
   },
   "repository": {
     "type": "git",
@@ -13,7 +15,7 @@
   "keywords": [],
   "author": "",
   "license": "ISC",
-  "type": "module",
+  "type": "commonjs",
   "bugs": {
     "url": "https://github.com/juliodelimas/pgats-2025-02-base/issues"
   },

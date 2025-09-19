@@ -1,62 +1,123 @@
-import { expect } from 'chai';
-import sinon from 'sinon';
-import supertest from 'supertest';
-import app from '../src/app.js';
 
-describe('Pagamento API', function() {
-  afterEach(() => sinon.restore());
+const request = require('supertest');
+const { expect } = require('chai');
+const apiUrl = 'http://localhost:3000'; 
 
-  it('deve realizar pagamento com sucesso', async function() {
-    const loginRes = await supertest(app)
-      .post('/api/users/login')
-      .send({
-        email: 'glaucia@email.com',
-        password: '123456'
-      });
+describe('Cadastrando de Usuários', () => {
+    it('Cadastro falha quando email já existe', async () => {    
+    await request(apiUrl)
+        .post('/api/users/register')
+        .send({ name: 'Glaucia', email: 'glaucia@email', password: '123456' });
 
-    expect(loginRes.status).to.equal(200);
-    expect(loginRes.body).to.have.property('token');
-    const token = loginRes.body.token;
+    const respostaErro = require('../fixture/respostas/quandoInformoEmailJaCadastradoRetorna400.json');
+    const res = await request(apiUrl)
+        .post('/api/users/register')
+        .send({ name: 'Glaucia', email: 'glaucia@email', password: '123456' });
 
-    const response = await supertest(app)
-      .post('/api/checkout/')
-      .set('Authorization', `Bearer ${token}`)
-      .send({
-        items: [{ productId: 1, quantity: 1 }],
-        freight: 10,
-        paymentMethod: 'credit_card',
-        cardData: { number: '1234123412341234', name: 'Glaucia', expiry: '12/30', cvv: '123' }
-      });
+    expect(res.status).to.equal(400);
+    expect(res.body).to.deep.equal(respostaErro);
+    });
 
-    expect(response.status).to.be.oneOf([200, 201]);
-    expect(response.body).to.have.property('valorFinal');
-  });
+}); 
 
-  it('deve realizar pagamento autenticado com token', async function() {
-    
-    const loginRes = await supertest(app)
-      .post('/api/users/login')
-      .send({
-        email: 'glaucia@email.com',
-        password: '123456'
-      });
 
-    expect(loginRes.status).to.equal(200);
-    expect(loginRes.body).to.have.property('token');
-    const token = loginRes.body.token;
-  
-    const response = await supertest(app)
-      .post('/api/checkout/')
-      .set('Authorization', `Bearer ${token}`)
-      .send({
-        items: [{ productId: 1, quantity: 2 }],
-        freight: 15,
-        paymentMethod: 'credit_card',
-        cardData: { number: '4321432143214321', name: 'Glaucia', expiry: '11/29', cvv: '321' }
-      });
 
-    expect(response.status).to.be.oneOf([200, 201]);
-    expect(response.body).to.have.property('valorFinal');
-  });
+describe('Login no sistema', () => {
+    it('Deve autenticar usuário válido e retornar o token JWT', async () => {
+    await request(apiUrl)
+        .post('/api/users/register')
+        .send({ name: 'Glaucia', email: 'glaucia@email', password: '123456' });
+
+    const res = await request(apiUrl)
+        .post('/api/users/login')
+        .send({ email: 'glaucia@email', password: '123456' });
+    //console.log('Retorno do login:', res.body); 
+
+    expect(res.status).to.equal(200);
+    expect(res.body).to.have.property('token');
+    expect(res.body.token).to.be.a('string');
 });
 
+    it('Quando informar login inválido deve retornar Credenciais Inválidas', async () => {
+    await request(apiUrl)
+        .post('/api/users/register')
+        .send({ name: 'Glaucia', email: 'glaucia@email', password: '1234567' });
+
+    const respostaErro = require('../fixture/respostas/quandoInformoLoginInvalidoNaoAcessa.json');
+    const res = await request(apiUrl)
+        .post('/api/users/login')
+        .send({ email: 'glaucia@email', password: '1234567' });
+
+    expect(res.status).to.equal(401); 
+    expect(res.body).to.deep.equal(respostaErro);
+    });
+});
+
+
+describe('Checkout', () => {
+    it('Deve realizar checkout com token válido usando boleto', async () => {
+    const respostaEsperada = require('../fixture/respostas/quandoUsoTokenValidoComBoletoRetornaCheckoutRealizado.json');
+
+    const loginRes = await request(apiUrl)
+        .post('/api/users/login')
+        .send({ email: 'glaucia@email', password: '123456' });
+
+    const token = loginRes.body.token;
+
+    const res = await request(apiUrl)
+        .post('/api/checkout')
+        .set('Authorization', `Bearer ${token}`)
+        .send({
+            items: [
+                { productId: 1, quantity: 2 }
+            ],
+            paymentMethod: 'boleto',
+            freight: 0 
+        });
+
+    expect(res.status).to.equal(200);
+    expect(res.body).to.deep.equal(respostaEsperada);
+    });
+
+it('Deve realizar checkout com token válido usando cartão de crédito', async () => {
+    const respostaEsperada = require('../fixture/respostas/quandoUsoTokenValidoComCartaoRetornaCheckoutRealizado.json');
+
+    const loginRes = await request(apiUrl)
+        .post('/api/users/login')
+        .send({ email: 'glaucia@email', password: '123456' });
+
+    const token = loginRes.body.token;
+
+    const res = await request(apiUrl)
+        .post('/api/checkout')
+        .set('Authorization', `Bearer ${token}`)
+        .send({
+            items: [
+                { productId: 2, quantity: 2 }
+            ],
+            paymentMethod: 'cartao',
+            freight: 10 
+        });
+
+    expect(res.status).to.equal(200);
+    expect(res.body).to.deep.equal(respostaEsperada);
+    });
+
+it('Deve retornar erro de autenticação ao tentar checkout sem token', async () => {
+    const respostaErro = require('../fixture/respostas/quandoNaoInformoTokenReceboTokenInvalidoAoFazerCheckout.json');
+
+    const res = await request(apiUrl)
+        .post('/api/checkout')        
+        .send({
+            items: [
+                { productId: 1, quantity: 2 }
+            ],
+            paymentMethod: 'boleto',
+            freight: 0
+        });
+
+    expect(res.status).to.equal(401); 
+    expect(res.body).to.deep.equal(respostaErro);
+    });
+
+});

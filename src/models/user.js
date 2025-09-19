@@ -3,4 +3,4 @@ const users = [
   { id: 2, name: 'Gabriel', email: 'gabriel@email.com', password: '654321' }
 ];
 
-export default users;
+module.exports = users;
