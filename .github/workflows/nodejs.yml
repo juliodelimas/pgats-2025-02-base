@@ -1,23 +1,34 @@
+name: Node.js CI
+
+on:
+  push:
+    branches: 
+      - trabalhofinal
+      - main
+  pull_request:
+    branches: 
+      - trabalhofinal
+      - main
+
 jobs:
   build:
     runs-on: ubuntu-latest
+
+    strategy:
+      matrix:
+        node-version: [18.x]
+
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+    - name: Checkout code
+      uses: actions/checkout@v4
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '18.x'
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: ${{ matrix.node-version }}
 
-      - name: Install dependencies
-        run: npm ci
+    - name: Install dependencies
+      run: npm ci
 
-      - name: Start REST API and wait for it
-        run: |
-          npm start & # Inicia o servidor em segundo plano
-          sleep 5 # Espera alguns segundos para o servidor iniciar
-          npx wait-on http://localhost:3000
-
-      - name: Run REST API tests
-        run: npm test
+    - name: Run tests
+      run: npm test
