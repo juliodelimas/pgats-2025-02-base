@@ -40,6 +40,34 @@ describe('Checkout External', () => {
             
             expect(resposta.body).to.deep.equal(respostaEsperada)
         })
+                it('Quando informo id de produto valido e pagamento com cartão de crédito status 200', async () => {
+
+            const resposta = await request('http://localhost:3000')
+                .post('/api/checkout')
+                .set('Authorization', `Bearer ${token}`)
+                .send({
+                    items: [
+                        {
+                        productId: 2,
+                        quantity: 2
+                        }
+                    ],
+                    freight: 0,
+                    paymentMethod: "credit_card",
+                    cardData: {
+                        number: "4111111111111111",
+                        name: "Alice Souza",
+                        expiry: "12/30",
+                        cvv: "123"
+                    }
+                });
+
+            expect(resposta.status).to.equal(200);
+            
+            respostaEsperada = require('../fixture/respostas/quandoInformoValoresValidosCartaoDeCreditoTenhoSucessoCom200.json')
+            
+            expect(resposta.body).to.deep.equal(respostaEsperada)
+        })
         
         it('Quando informo id de produto invalido recebo Erro 400', async () => {
 
