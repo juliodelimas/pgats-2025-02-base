@@ -1,0 +1,13 @@
+{
+  "freight": 10,
+  "items": [
+    {
+      "productId": 2,
+      "quantity": 2
+    }
+  ],
+  "paymentMethod": "cartao",
+  "total": 410,
+  "userId": 3,
+  "valorFinal": 410
+}
